@@ -2,7 +2,6 @@
 
 Kuantum işlemcilerin tehdidi altında mevcut kriptografik sistemleri korumak amacıyla geliştirilen, NIST standartı kuantum-dayanıklı algoritmaları (ML-KEM, ML-DSA, SLH-DSA) destekleyen HTTP/3 uyumlu web sunucusu.
 
-**Diller / Languages:** 🇹🇷 Türkçe | 🇬🇧 English
 
 ## Özet
 
@@ -362,4 +361,3 @@ Sorularınız için GitHub Issues veya aşağıdaki kanallarda iletişime geçeb
 
 **Son Güncelleme:** Kasım 2025
 
-**Proje Durumu:** ✅ Tamamlanmış - Aktif Bakım Altında
