@@ -1,0 +1,18 @@
+# Caddy HTTP/3 (QUIC) Reverse Proxy for Apache
+# Caddy v2.6.2 with HTTP/3 support
+
+{
+    admin 127.0.0.1:2020
+    http_port 3000
+    https_port 3443
+}
+
+# HTTP to HTTPS redirect
+:3000 {
+    redir / https://localhost:3443{uri} permanent
+}
+
+# HTTPS with HTTP/3 (QUIC) enabled
+:3443 {
+    reverse_proxy localhost:8443
+}

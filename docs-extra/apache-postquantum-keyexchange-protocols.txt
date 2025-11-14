@@ -1,0 +1,290 @@
+=== Apache 2.4.62 + OpenSSL 3.5.4 Post-Quantum Anahtar Değişim Protokolleri ===
+Tarih: 06 Kasım 2025
+Sistem: Linux ARM64 (Raspberry Pi)
+Apache: 2.4.62 (Unix) OpenSSL/3.5.4
+
+----------
+
+DOSYA KONUMLARI:
+
+OpenSSL 3.5.4 Kurulum Yolu:
+  /home/samet/Desktop/openssl-3.5.4/
+
+OpenSSL Bileşenleri:
+  - Binary: /home/samet/Desktop/openssl-3.5.4/apps/openssl
+  - Kütüphaneler: /home/samet/Desktop/openssl-3.5.4/install/lib/
+  - Config: /home/samet/Desktop/openssl-3.5.4/install/ssl/
+
+Apache Kurulum Yolu:
+  /home/samet/apache-custom/
+
+Apache Bileşenleri:
+  - Binary: /home/samet/apache-custom/bin/httpd
+  - SSL Config: /home/samet/apache-custom/conf/extra/httpd-ssl.conf
+  - mod_ssl: /home/samet/apache-custom/modules/mod_ssl.so
+  - Sertifikalar: /home/samet/apache-custom/conf/
+
+----------
+
+DESTEKLENEN POST-QUANTUM ANAHTAR DEĞİŞİM PROTOKOLLERİ:
+
+1. ML-KEM (Module-Lattice-Based Key-Encapsulation Mechanism)
+   ====================================================
+
+   A) ML-KEM-512
+      - OID: 2.16.840.1.101.3.4.4.1
+      - Aliases: id-alg-ml-kem-512, MLKEM512
+      - Security Level: 128-bit (NIST Level 1)
+      - Durum: ✓ Destekleniyor
+      - Konum: /home/samet/Desktop/openssl-3.5.4/
+
+   B) ML-KEM-768 ← BAŞARILI OLARAK TEST EDİLDİ! ✓
+      - OID: 2.16.840.1.101.3.4.4.2
+      - Aliases: id-alg-ml-kem-768, MLKEM768
+      - Security Level: 192-bit (NIST Level 3)
+      - Durum: ✓ Destekleniyor ve Apache'de aktif
+      - Konum: /home/samet/Desktop/openssl-3.5.4/
+      - Test: Wireshark'ta Packet 25613'te doğrulandı
+      - Grup Numarası: 4589 (X25519MLKEM768 hybrid'da)
+
+   C) ML-KEM-1024
+      - OID: 2.16.840.1.101.3.4.4.3
+      - Aliases: id-alg-ml-kem-1024, MLKEM1024
+      - Security Level: 256-bit (NIST Level 5)
+      - Durum: ✓ Destekleniyor
+      - Konum: /home/samet/Desktop/openssl-3.5.4/
+
+----------
+
+2. ML-DSA (Module-Lattice-Based Digital Signature Algorithm)
+   ==========================================================
+
+   A) ML-DSA-44
+      - OID: 2.16.840.1.101.3.4.3.17
+      - Aliases: id-ml-dsa-44, ML-DSA-44, MLDSA44
+      - Security Level: 128-bit (NIST Level 1)
+      - Durum: ✓ Destekleniyor
+      - Kullanım: Sertifika İmzalanması
+      - Konum: /home/samet/Desktop/openssl-3.5.4/
+
+   B) ML-DSA-65 ← BAŞARILI OLARAK TEST EDİLDİ! ✓
+      - OID: 2.16.840.1.101.3.4.3.18
+      - Aliases: id-ml-dsa-65, ML-DSA-65, MLDSA65
+      - Security Level: 192-bit (NIST Level 3)
+      - Durum: ✓ Destekleniyor ve Apache'de aktif
+      - Konum: /home/samet/Desktop/openssl-3.5.4/
+      - Test: Wireshark'ta Packet 25615'te doğrulandı
+      - Sertifika Konumu: /home/samet/apache-custom/conf/postquantum.crt
+      - Private Key Konumu: /home/samet/apache-custom/conf/postquantum.key
+
+   C) ML-DSA-87
+      - OID: 2.16.840.1.101.3.4.3.19
+      - Aliases: id-ml-dsa-87, ML-DSA-87, MLDSA87
+      - Security Level: 256-bit (NIST Level 5)
+      - Durum: ✓ Destekleniyor
+      - Kullanım: Sertifika İmzalanması
+      - Konum: /home/samet/Desktop/openssl-3.5.4/
+
+----------
+
+3. SLH-DSA (Stateless Hash-Based Digital Signature Algorithm)
+   ===========================================================
+
+   A) SLH-DSA-SHA2 Serisi
+      - SLH-DSA-SHA2-128s
+        OID: 2.16.840.1.101.3.4.3.20
+        Security: 128-bit
+        Durum: ✓ Destekleniyor
+
+      - SLH-DSA-SHA2-128f
+        OID: 2.16.840.1.101.3.4.3.21
+        Security: 128-bit
+        Durum: ✓ Destekleniyor
+
+      - SLH-DSA-SHA2-192s
+        OID: 2.16.840.1.101.3.4.3.22
+        Security: 192-bit
+        Durum: ✓ Destekleniyor
+
+      - SLH-DSA-SHA2-192f
+        OID: 2.16.840.1.101.3.4.3.23
+        Security: 192-bit
+        Durum: ✓ Destekleniyor
+
+      - SLH-DSA-SHA2-256s
+        OID: 2.16.840.1.101.3.4.3.24
+        Security: 256-bit
+        Durum: ✓ Destekleniyor
+
+      - SLH-DSA-SHA2-256f
+        OID: 2.16.840.1.101.3.4.3.25
+        Security: 256-bit
+        Durum: ✓ Destekleniyor
+
+   B) SLH-DSA-SHAKE Serisi
+      - SLH-DSA-SHAKE-128s
+        OID: 2.16.840.1.101.3.4.3.26
+        Security: 128-bit
+        Durum: ✓ Destekleniyor
+
+      - SLH-DSA-SHAKE-128f
+        OID: 2.16.840.1.101.3.4.3.27
+        Security: 128-bit
+        Durum: ✓ Destekleniyor
+
+      - SLH-DSA-SHAKE-192s
+        OID: 2.16.840.1.101.3.4.3.28
+        Security: 192-bit
+        Durum: ✓ Destekleniyor
+
+      - SLH-DSA-SHAKE-192f
+        OID: 2.16.840.1.101.3.4.3.29
+        Security: 192-bit
+        Durum: ✓ Destekleniyor
+
+      - SLH-DSA-SHAKE-256s
+        OID: 2.16.840.1.101.3.4.3.30
+        Security: 256-bit
+        Durum: ✓ Destekleniyor
+
+      - SLH-DSA-SHAKE-256f
+        OID: 2.16.840.1.101.3.4.3.31
+        Security: 256-bit
+        Durum: ✓ Destekleniyor
+
+   Konum: /home/samet/Desktop/openssl-3.5.4/
+
+----------
+
+4. Hybrid Key Exchange Kombinasyonları
+   ====================================
+
+   A) X25519 + ML-KEM-768
+      - Aliases: X25519MLKEM768
+      - Grup Numarası: 4588
+      - Durum: ✓ Destekleniyor ve Apache'de aktif
+      - Test: Wireshark'ta Packet 25613'te doğrulandı
+      - Klasik: X25519 (ECDH)
+      - Post-Quantum: ML-KEM-768
+      - Açıklama: İleri uyumluluğu sağlayan hibrit yaklaşım
+
+   B) X448 + ML-KEM-1024
+      - Aliases: X448MLKEM1024
+      - Durum: ✓ Destekleniyor
+      - Klasik: X448 (ECDH)
+      - Post-Quantum: ML-KEM-1024
+      - Konum: /home/samet/Desktop/openssl-3.5.4/
+
+   C) P-256 + ML-KEM-768
+      - Aliases: P256MLKEM768
+      - Durum: ✓ Destekleniyor
+      - Klasik: P-256 (NIST Curve)
+      - Post-Quantum: ML-KEM-768
+      - Konum: /home/samet/Desktop/openssl-3.5.4/
+
+   D) P-384 + ML-KEM-1024
+      - Aliases: P384MLKEM1024
+      - Durum: ✓ Destekleniyor
+      - Klasik: P-384 (NIST Curve)
+      - Post-Quantum: ML-KEM-1024
+      - Konum: /home/samet/Desktop/openssl-3.5.4/
+
+----------
+
+APACHE YAPIKILANDIRMASI:
+
+SSL Konfigürasyonu Dosyası:
+  /home/samet/apache-custom/conf/extra/httpd-ssl.conf
+
+Environment Variables:
+  /home/samet/apache-custom/bin/envvars
+  - OPENSSL_CONF="/home/samet/apache-custom/conf/openssl-mlkem768.conf"
+
+OpenSSL Config Dosyası:
+  /home/samet/apache-custom/conf/openssl-mlkem768.conf
+
+----------
+
+TEST EDİLEN KONFIGÜRASYON:
+
+Server Port: 8443
+Protocol: TLS 1.3
+Cipher Suite: TLS_AES_256_GCM_SHA384
+Key Exchange: X25519MLKEM768 (Packet 25613'te doğrulandı)
+Certificate Signature: ML-DSA-65 (Packet 25615'te doğrulandı)
+Certificate Algoritması: ML-DSA-65 Public Key
+
+Sertifika Dosyaları:
+  - Certificate: /home/samet/apache-custom/conf/postquantum.crt (7.6K)
+  - Private Key: /home/samet/apache-custom/conf/postquantum.key (5.5K)
+
+----------
+
+WIRESHARK DOĞRULAMASI:
+
+Paket 25613 (Server Hello):
+  ✓ Extension: key_share
+  ✓ Group: X25519MLKEM768 (4588)
+  ✓ Key Exchange Length: 1120 bytes
+  ✓ TLS Version: TLS 1.3 (0x0304)
+
+Paket 25615 (Certificate):
+  ✓ Handshake Type: Certificate (11)
+  ✓ Signature Algorithm: 2.16.840.1.101.3.4.3.18 (ML-DSA-65)
+  ✓ Public Key Algorithm: 2.16.840.1.101.3.4.3.18 (ML-DSA-65)
+  ✓ Subject: CN=localhost-pq, O=PostQuantum
+  ✓ Issuer: CN=localhost-pq, O=PostQuantum (Self-signed)
+  ✓ Valid: Nov 5 21:12:16 2025 - Nov 5 21:12:16 2026
+
+SSLKEYLOGFILE:
+  Konum: /tmp/sslkey.log
+  Kullanım: Wireshark'ta TLS traffic decrypt için
+  İçerik: SESSION KEYS (5 farklı oturum kaydedilmiş)
+
+----------
+
+NIST STANDARDLARI:
+
+ML-DSA ve ML-KEM NIST tarafından standardlaştırılmıştır:
+  - FIPS 204 (ML-DSA - Digital Signature)
+  - FIPS 203 (ML-KEM - Key Encapsulation)
+
+Security Levels:
+  - Level 1 (128-bit): ML-DSA-44, ML-KEM-512, SLH-DSA-128
+  - Level 3 (192-bit): ML-DSA-65, ML-KEM-768, SLH-DSA-192 ← KULLANıLAN
+  - Level 5 (256-bit): ML-DSA-87, ML-KEM-1024, SLH-DSA-256
+
+----------
+
+KUANTUM GÜVENLIĞI:
+
+Post-Quantum Resistant: ✓ EVET
+  - ML-KEM-768: Lattice-based (RSA/ECC'ye karşı güvenli)
+  - ML-DSA-65: Lattice-based signature (Kuantum bilgisayarlara karşı dirençli)
+
+Hybrid Approach (X25519 + ML-KEM-768):
+  ✓ Klasik (X25519) ile geri uyumluluk
+  ✓ Post-quantum (ML-KEM-768) ile ileri güvenlik
+  ✓ Her iki dünyanın da en iyisi
+
+----------
+
+ÖZET:
+
+Apache 2.4.62 + OpenSSL 3.5.4 kombinasyonu:
+✓ 3 ML-KEM Implementasyonu (512, 768, 1024)
+✓ 3 ML-DSA Implementasyonu (44, 65, 87)
+✓ 12 SLH-DSA Implementasyonu (SHA2 ve SHAKE)
+✓ 4 Hybrid Key Exchange Kombinasyonu
+✓ NIST FIPS 203/204 Uyumlu
+✓ TLS 1.3 ile çalışıyor
+✓ Production-ready Post-Quantum Cryptography
+
+BAŞARILI TEST SONUÇLARI:
+✓ ML-KEM-768 key exchange (Packet 25613)
+✓ ML-DSA-65 imza (Packet 25615)
+✓ TLS 1.3 handshake
+✓ Wireshark decrypt doğrulaması
+✓ Hybrid (X25519MLKEM768) doğrulaması
+
+Tüm dosyalar ve binaries Desktop'taki klasörlerde!

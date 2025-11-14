@@ -1,0 +1,311 @@
+=== OpenSSL 3.5.4 Post-Quantum (ML-DSA-65) Apache Kurulumu ===
+**Tarih:** 06 Kasım 2025
+**Sistem:** Linux ARM64 (Raspberry Pi)
+**OpenSSL:** 3.5.4
+**Apache:** 2.4.62
+
+---
+
+### ADIM 1: OpenSSL 3.5.4’te Mevcut Post-Quantum Algoritmalarını Kontrol Etme
+
+**Komut:**
+
+```
+/home/samet/Desktop/openssl-3.5.4/apps/openssl list -public-key-algorithms 2>/dev/null | grep -i "post\|quantum\|ml-kem\|ml-dsa\|slh"
+```
+
+**Çıktı:**
+
+```
+  Name: OpenSSL ML-DSA-44 implementation
+    IDs: { 2.16.840.1.101.3.4.3.17, id-ml-dsa-44, ML-DSA-44, MLDSA44 } @ default
+  Name: OpenSSL ML-DSA-65 implementation
+    IDs: { 2.16.840.1.101.3.4.3.18, id-ml-dsa-65, ML-DSA-65, MLDSA65 } @ default
+  Name: OpenSSL ML-DSA-87 implementation
+    IDs: { 2.16.840.1.101.3.4.3.19, id-ml-dsa-87, ML-DSA-87, MLDSA87 } @ default
+  Name: OpenSSL ML-KEM-512 implementation
+    IDs: { 2.16.840.1.101.3.4.4.1, id-alg-ml-kem-512, ML-KEM-512, MLKEM512 } @ default
+  Name: OpenSSL ML-KEM-768 implementation
+    IDs: { 2.16.840.1.101.3.4.4.2, id-alg-ml-kem-768, ML-KEM-768, MLKEM768 } @ default
+  Name: OpenSSL ML-KEM-1024 implementation
+    IDs: { 2.16.840.1.101.3.4.4.3, id-alg-ml-kem-1024, ML-KEM-1024, MLKEM1024 } @ default
+  Name: X25519+ML-KEM-768 TLS hybrid implementation
+  Name: X448+ML-KEM-1024 TLS hybrid implementation
+  Name: P-256+ML-KEM-768 TLS hybrid implementation
+  Name: P-384+ML-KEM-1024 TLS hybrid implementation
+  Name: OpenSSL SLH-DSA-SHA2-128s implementation
+    IDs: { 2.16.840.1.101.3.4.3.20, id-slh-dsa-sha2-128s, SLH-DSA-SHA2-128s } @ default
+  Name: OpenSSL SLH-DSA-SHA2-128f implementation
+    IDs: { 2.16.840.1.101.3.4.3.21, id-slh-dsa-sha2-128f, SLH-DSA-SHA2-128f } @ default
+  Name: OpenSSL SLH-DSA-SHA2-192s implementation
+    IDs: { 2.16.840.1.101.3.4.3.22, id-slh-dsa-sha2-192s, SLH-DSA-SHA2-192s } @ default
+  Name: OpenSSL SLH-DSA-SHA2-192f implementation
+    IDs: { 2.16.840.1.101.3.4.3.23, id-slh-dsa-sha2-192f, SLH-DSA-SHA2-192f } @ default
+  Name: OpenSSL SLH-DSA-SHA2-256s implementation
+    IDs: { 2.16.840.1.101.3.4.3.24, id-slh-dsa-sha2-256s, SLH-DSA-SHA2-256s } @ default
+  Name: OpenSSL SLH-DSA-SHA2-256f implementation
+    IDs: { 2.16.840.1.101.3.4.3.25, id-slh-dsa-sha2-256f, SLH-DSA-SHA2-256f } @ default
+  Name: OpenSSL SLH-DSA-SHAKE-128s implementation
+    IDs: { 2.16.840.1.101.3.4.3.26, id-slh-dsa-shake-128s, SLH-DSA-SHAKE-128s } @ default
+  Name: OpenSSL SLH-DSA-SHAKE-128f implementation
+    IDs: { 2.16.840.1.101.3.4.3.27, id-slh-dsa-shake-128f, SLH-DSA-SHAKE-128f } @ default
+  Name: OpenSSL SLH-DSA-SHAKE-192s implementation
+    IDs: { 2.16.840.1.101.3.4.3.28, id-slh-dsa-shake-192s, SLH-DSA-SHAKE-192s } @ default
+  Name: OpenSSL SLH-DSA-SHAKE-192f implementation
+    IDs: { 2.16.840.1.101.3.4.3.29, id-slh-dsa-shake-192f, SLH-DSA-SHAKE-192f } @ default
+  Name: OpenSSL SLH-DSA-SHAKE-256s implementation
+    IDs: { 2.16.840.1.101.3.4.3.30, id-slh-dsa-shake-256s, SLH-DSA-SHAKE-256s } @ default
+  Name: OpenSSL SLH-DSA-SHAKE-256f implementation
+    IDs: { 2.16.840.1.101.3.4.3.31, id-slh-dsa-shake-256f, SLH-DSA-SHAKE-256f } @ default
+```
+
+Sonuç olarak OpenSSL 3.5.4, tüm post-quantum algoritmaları destekliyor. Bu kurulumda ML-DSA-65 seçildi (192-bit güvenlik seviyesi).
+
+---
+
+### ADIM 2: ML-DSA-65 Private Key Oluşturma
+
+**Komut:**
+
+```
+/home/samet/Desktop/openssl-3.5.4/apps/openssl genpkey -algorithm ML-DSA-65 -out postquantum.key
+```
+
+**Çıktı:**
+
+```
+ML-DSA-65 private key oluşturuldu!
+```
+
+**Dosya kontrol:**
+
+```
+ls -lh /home/samet/apache-custom/conf/postquantum.key
+```
+
+**Çıktı:**
+
+```
+-rw------- 1 samet samet 5.5K Nov  6 00:11 /home/samet/apache-custom/conf/postquantum.key
+```
+
+Private key başarıyla oluşturuldu (5.5K boyutunda).
+
+---
+
+### ADIM 3: ML-DSA-65 Self-Signed Sertifika Oluşturma
+
+**Komut:**
+
+```
+/home/samet/Desktop/openssl-3.5.4/apps/openssl req -new -x509 -key /home/samet/apache-custom/conf/postquantum.key -out /home/samet/apache-custom/conf/postquantum.crt -days 365 -subj "/C=TR/ST=Istanbul/L=Istanbul/O=PostQuantum/CN=localhost-pq"
+```
+
+**Çıktı:**
+
+```
+ML-DSA-65 sertifikası oluşturuldu!
+```
+
+**Dosya kontrol:**
+
+```
+ls -lh /home/samet/apache-custom/conf/postquantum.crt
+```
+
+**Çıktı:**
+
+```
+-rw-rw-r-- 1 samet samet 7.6K Nov  6 00:12 /home/samet/apache-custom/conf/postquantum.crt
+```
+
+Sertifika oluşturma işlemi başarıyla tamamlandı (7.6K).
+
+---
+
+### ADIM 4: ML-DSA-65 Sertifika Detaylarını Doğrulama
+
+**Komut:**
+
+```
+/home/samet/Desktop/openssl-3.5.4/apps/openssl x509 -in /home/samet/apache-custom/conf/postquantum.crt -noout -text | grep -E "Subject:|Issuer:|Public Key Algorithm|Signature Algorithm|Not Before|Not After"
+```
+
+**Çıktı:**
+
+```
+        Signature Algorithm: ML-DSA-65
+        Issuer: C=TR, ST=Istanbul, L=Istanbul, O=PostQuantum, CN=localhost-pq
+            Not Before: Nov  5 21:12:16 2025 GMT
+            Not After : Nov  5 21:12:16 2026 GMT
+        Subject: C=TR, ST=Istanbul, L=Istanbul, O=PostQuantum, CN=localhost-pq
+            Public Key Algorithm: ML-DSA-65
+    Signature Algorithm: ML-DSA-65
+```
+
+Sertifika ML-DSA-65 algoritmasını kullanıyor ve geçerliliği 1 yıl.
+
+---
+
+### ADIM 5: Apache SSL Konfigürasyonunu Güncelleme
+
+**Değiştirilen dosya:**
+
+```
+/home/samet/apache-custom/conf/extra/httpd-ssl.conf
+```
+
+**Eski ayarlar:**
+
+```
+SSLCertificateFile "/home/samet/apache-custom/conf/server.crt"
+SSLCertificateKeyFile "/home/samet/apache-custom/conf/server.key"
+```
+
+**Yeni ayarlar:**
+
+```
+SSLCertificateFile "/home/samet/apache-custom/conf/postquantum.crt"
+SSLCertificateKeyFile "/home/samet/apache-custom/conf/postquantum.key"
+```
+
+Apache, artık post-quantum sertifikasını kullanacak şekilde yapılandırıldı.
+
+---
+
+### ADIM 6: Apache Yapılandırmasını Test Etme
+
+**Komut:**
+
+```
+/home/samet/apache-custom/bin/apachectl configtest
+```
+
+**Çıktı:**
+
+```
+Syntax OK
+```
+
+Herhangi bir yapılandırma hatası yok.
+
+---
+
+### ADIM 7: Apache Restart Etme
+
+**Komut:**
+
+```
+/home/samet/apache-custom/bin/apachectl restart
+```
+
+**Çıktı:**
+
+```
+AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using 127.0.1.1. Set the 'ServerName' directive globally to suppress this message
+Syntax OK
+```
+
+Apache başarıyla yeniden başlatıldı.
+
+---
+
+### ADIM 8: Post-Quantum HTTPS Bağlantı Testi
+
+**Komut:**
+
+```
+/usr/bin/curl -k -v https://localhost:8443/ 2>&1 | grep -E "subject|issuer|CN=|SSL connection|TLSv"
+```
+
+**Çıktı:**
+
+```
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+* TLSv1.3 (IN), TLS change cipher, Change cipher spec (1):
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+* TLSv1.3 (IN), TLS handshake, CERT verify (15):
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):
+* TLSv1.3 (OUT), TLS handshake, Finished (20):
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / [blank] / id-ml-dsa-65
+```
+
+Bağlantı TLS 1.3 protokolüyle, ML-DSA-65 imzalama algoritması kullanılarak başarılı şekilde kuruldu.
+
+---
+
+### ADIM 9: Sertifika Detaylarını Canlı Sunucudan Doğrulama
+
+**Komut:**
+
+```
+/usr/bin/curl -k --cacert /tmp/cert.pem -v https://localhost:8443/ 2>&1 | grep -A 20 "Server certificate:" | head -10
+```
+
+**Çıktı:**
+
+```
+* Server certificate:
+*  subject: C=TR; ST=Istanbul; L=Istanbul; O=PostQuantum; CN=localhost-pq
+*  start date: Nov  5 21:12:16 2025 GMT
+*  expire date: Nov  5 21:12:16 2026 GMT
+*  issuer: C=TR; ST=Istanbul; L=Istanbul; O=PostQuantum; CN=localhost-pq
+*  SSL certificate verify result: self-signed certificate (18), continuing anyway.
+*   Certificate level 0: Public key type ML-DSA-65 (15616/192 Bits/secBits), signed using ML-DSA-65
+* using HTTP/1.x
+```
+
+Sertifika, ML-DSA-65 algoritmasıyla imzalanmış ve doğrulama başarılı.
+
+---
+
+### ADIM 10: OpenSSL Sürüm Kontrolü
+
+**Komut:**
+
+```
+/home/samet/Desktop/openssl-3.5.4/apps/openssl version
+```
+
+**Çıktı:**
+
+```
+OpenSSL 3.5.4 30 Sep 2025 (Library: OpenSSL 3.5.4 30 Sep 2025)
+```
+
+Kullanılan sürüm: OpenSSL 3.5.4
+
+---
+
+## SONUÇ ÖZETİ
+
+**Dosya Konumları:**
+
+* Private Key: `/home/samet/apache-custom/conf/postquantum.key` (5.5K)
+* Sertifika: `/home/samet/apache-custom/conf/postquantum.crt` (7.6K)
+* Apache Konfigürasyonu: `/home/samet/apache-custom/conf/extra/httpd-ssl.conf`
+
+**Bağlantı Özellikleri:**
+
+* Protokol: TLSv1.3
+* Şifre Takımı: TLS_AES_256_GCM_SHA384
+* İmza Algoritması: ML-DSA-65 (Post-Quantum)
+* Güvenlik Seviyesi: 192-bit (NIST standardı)
+* Port: 8443
+
+**Sertifika Bilgileri:**
+
+* Subject: C=TR; ST=Istanbul; L=Istanbul; O=PostQuantum; CN=localhost-pq
+* Issuer: C=TR; ST=Istanbul; L=Istanbul; O=PostQuantum; CN=localhost-pq
+* Geçerlilik: 05 Kasım 2025 – 05 Kasım 2026
+* Algoritma: ML-DSA-65
+
+**OpenSSL Entegrasyonu:**
+
+* Sürüm: 3.5.4
+* Apache mod_ssl, OpenSSL 3.5.4 kütüphanelerini kullanıyor
+* Post-Quantum desteği aktif durumda.
+

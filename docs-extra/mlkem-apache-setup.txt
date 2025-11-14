@@ -1,0 +1,104 @@
+=== Apache 2.4.62 + OpenSSL 3.5.4 Post-Quantum TLS Setup ===
+Tarih: 09 Kasım 2025
+Sistem: Linux ARM64 (Raspberry Pi)
+
+--- BAŞARILI SONUÇ ---
+
+✅ MLKEM512 (128-bit, NIST Level 1)
+✅ MLKEM768 (192-bit, NIST Level 3)
+✅ MLKEM1024 (256-bit, NIST Level 5)
+✅ ML-DSA-65 Sertifikası
+✅ TLS 1.3
+
+--- KURULUM ADIMLARI ---
+
+1. KAYNAKLAR:
+   - /home/samet/Desktop/httpd-2.4.62
+   - /home/samet/Desktop/openssl-3.5.4/install
+   - /home/samet/Desktop/apr-1.7.4
+   - /home/samet/Desktop/apr-util-1.6.3
+
+2. APACHE PATCH (ssl_engine_init.c:1056-1076):
+   - MLKEM_GROUPS environment variable'dan grup seçimi
+   - getenv() ile runtime'da grup set etme
+   - SSL_CTX_set1_groups_list() çağrısı
+
+3. DERLEME:
+   ./configure \
+     --prefix=/home/samet/apache-custom \
+     --with-apr=/home/samet/Desktop/apr-1.7.4 \
+     --with-apr-util=/home/samet/Desktop/apr-util-1.6.3 \
+     --with-openssl=/home/samet/Desktop/openssl-3.5.4/install \
+     --enable-ssl --enable-mod-ssl --enable-mods-shared=ssl
+
+   make && make install
+
+4. SERTIFIKA (ML-DSA-65):
+   /home/samet/Desktop/openssl-3.5.4/apps/openssl genpkey \
+     -algorithm ML-DSA-65 \
+     -out /home/samet/apache-custom/conf/postquantum.key
+
+   /home/samet/Desktop/openssl-3.5.4/apps/openssl req -new -x509 \
+     -key /home/samet/apache-custom/conf/postquantum.key \
+     -out /home/samet/apache-custom/conf/postquantum.crt \
+     -days 365 -subj "/C=TR/ST=Istanbul/L=Istanbul/O=PostQuantum/CN=localhost-pq"
+
+5. ENVVARS GÜNCELLEMESİ:
+   LD_LIBRARY_PATH="/home/samet/Desktop/openssl-3.5.4/install/lib:/home/samet/apache-custom/lib"
+   OPENSSL_CONF="/home/samet/apache-custom/conf/openssl-mlkem512.conf"
+
+--- KULLANIM ---
+
+MLKEM512:
+  export MLKEM_GROUPS="MLKEM512"
+  source /home/samet/apache-custom/bin/envvars
+  /home/samet/apache-custom/bin/apachectl start
+
+MLKEM768:
+  export MLKEM_GROUPS="MLKEM768"
+  source /home/samet/apache-custom/bin/envvars
+  /home/samet/apache-custom/bin/apachectl start
+
+MLKEM1024:
+  export MLKEM_GROUPS="MLKEM1024"
+  source /home/samet/apache-custom/bin/envvars
+  /home/samet/apache-custom/bin/apachectl start
+
+TÜMÜ:
+  export MLKEM_GROUPS="MLKEM512:MLKEM768:MLKEM1024"
+  source /home/samet/apache-custom/bin/envvars
+  /home/samet/apache-custom/bin/apachectl start
+
+--- TEST SONUÇLARI ---
+
+$ export MLKEM_GROUPS="MLKEM512:MLKEM768:MLKEM1024"
+$ source /home/samet/apache-custom/bin/envvars
+$ /home/samet/apache-custom/bin/apachectl start
+
+Test MLKEM512:
+$ /home/samet/Desktop/openssl-3.5.4/apps/openssl s_client -connect localhost:8443 -groups MLKEM512
+Negotiated TLS1.3 group: MLKEM512 ✅
+
+Test MLKEM768:
+$ /home/samet/Desktop/openssl-3.5.4/apps/openssl s_client -connect localhost:8443 -groups MLKEM768
+Negotiated TLS1.3 group: MLKEM768 ✅
+
+Test MLKEM1024:
+$ /home/samet/Desktop/openssl-3.5.4/apps/openssl s_client -connect localhost:8443 -groups MLKEM1024
+Negotiated TLS1.3 group: MLKEM1024 ✅
+
+--- DOSYA KONUMLARI ---
+
+Binary: /home/samet/apache-custom/bin/httpd
+Sertifika: /home/samet/apache-custom/conf/postquantum.crt
+Private Key: /home/samet/apache-custom/conf/postquantum.key
+SSL Config: /home/samet/apache-custom/conf/extra/httpd-ssl.conf
+Envvars: /home/samet/apache-custom/bin/envvars
+
+--- KEY NOTES ---
+
+- Pure post-quantum (hybrid değil)
+- Client tarafından desteklenen gruplar belirtilmeli (-groups flag)
+- MLKEM_GROUPS environment variable'ı runtime'da değiştirilebilir
+- Apache mod_ssl patch sayesinde dinamik grup seçimi mümkün
+- NIST standardlı post-quantum algoritmalar (FIPS 203)

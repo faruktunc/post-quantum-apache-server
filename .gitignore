@@ -1,0 +1,97 @@
+# Compiled files
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+
+# Build directories
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.pyc
+
+# OpenSSL build artifacts
+openssl-3.5.4/
+*.tar.gz
+
+# Apache build artifacts
+httpd-2.4.62/
+apr-1.7.4/
+apr-util-1.6.3/
+
+# Custom installations
+/apache-custom
+/openssl-install
+
+# Certificates and keys (keep only examples)
+*.crt
+*.key
+*.csr
+!example*.crt
+!example*.key
+
+# PCAP files (except test results)
+*.pcap
+*.pcapng
+!tests/test_results/**/*.pcap
+
+# Log files
+*.log
+logs/
+*.slog
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.project
+.classpath
+
+# OS specific
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Configuration with secrets
+.env
+.env.local
+.env.*.local
+secrets/
+
+# Python virtual environments
+venv/
+env/
+ENV/
+
+# Test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Package managers
+node_modules/
+package-lock.json
+yarn.lock
+
+# Temporary files
+*.tmp
+*.temp
+.tmp/
+
+# Backup files
+*.bak
+*.backup
+*~
+
+# Cache
+.cache/
+.pytest_cache/
